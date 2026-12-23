@@ -1,96 +1,40 @@
 # BASELINE
 
-## Overview
+A prototype for astronaut health self-assessment. It compares six simulated readings with a personal baseline, and it shows a health claim only after that claim has been checked against a NASA or Canadian Space Agency source.
 
-BASELINE is a static browser health-monitoring prototype for NASA Space Apps 2026, not a game. It includes six baseline-first cards, native SVG sparklines, collapsed timestamped data tables, validated measurement entry, a persistent SIMULATED seven-day demo, hazard-wide association records, and an inline body schematic. The interface uses the DESIGN.md tokens.
+**[Open the live demo](https://afraim10.github.io/baseline-spaceapps-2026/)** · [Technical notes](docs/TECHNICAL.md) · [Offline tests](https://afraim10.github.io/baseline-spaceapps-2026/tests.html)
 
-Open `index.html` directly in a browser. No server, build step, package installation, libraries, or network connection is required. Classic scripts load local data into `window.BASELINE`; no modules, fetch calls, or external font downloads are used.
+> **Prototype, not medical advice.** All readings, baselines and thresholds are simulated. This is not a validated clinical tool. Do not enter real personal health data.
 
-The always-visible compliance bar reads "PROTOTYPE &mdash; NOT MEDICAL ADVICE" and "SIMULATED DATA". The privacy notice reads "Do not enter real personal health data."
+## Background
 
-The supplied `favicon.svg` is linked locally. The header loads `assets/baseline-logo.png` with alt text "BASELINE project emblem (AI-generated)" and a visible AI-generated label. That PNG is present in the repository; the header retains an explicit emblem-pending placeholder if the image fails to load.
+Solo entry to the NASA Space Apps Challenge 2026, started at the 48-hour 6th of October local event at Badr University in Cairo. The version submitted at the event was plain; it was redesigned afterwards.
 
-Use **Log a health measurement** to enter synthetic test readings. Heart Rate comparisons require the fixed `resting` context; Blood Glucose uses the fixed `fasting` context. `other` readings are logged but receive `NOT COMPARABLE (context differs)`. Units are fixed for this demo, including glucose in `mg/dL`; no silent unit conversion is performed.
+## The rule behind it
 
-The display label is **Body Temperature**. The `core-temperature` IDs, claim-routing key, saved-reading key, and existing status math are unchanged.
+Unsupported claims do not appear. Every statement shown carries its source and location, and I checked each one by hand. Sections without a verified source stay empty instead of being filled with a guess. My own interpretations are labeled as mine.
 
-The geometric markup from `body-schematic2.svg` is inline in `index.html`, not loaded as an image. Its embedded styles are merged into `styles.css`; the metadata/C2PA block and namespace are not copied into the page. SVG zones and equivalent external buttons support click, Enter, Space, dashed-stroke keyboard focus, and synchronized `aria-pressed`. Select the active grouping again to clear it, or use its View buttons to focus a card. Head / Neuro groups Sleep Hours and Mood; Thorax / Cardio groups Blood Pressure and Heart Rate; Systemic / Metabolic groups Blood Glucose and Body Temperature. These are interface groupings, not anatomical claims or hazard associations; the additional drawing details are decorative and do not intercept pointer input.
+- 14 claims, all checked
+- 10 NASA and Canadian Space Agency pages cited
 
-Hazard associations come only from display-eligible, explicitly verified `hazard-link` claims with an exact matching hazard ID. There is no hardcoded indicator/hazard mapping. **All hazards** displays the explicit `hazard: "all"` scope, not an aggregation or wildcard for other scopes. Unlinked cards remain visible without a hazard badge; if the selected scope has no verified links, the lens shows "No source-verified associations loaded for this hazard."
+## What it does
 
-Hazard-wide claims with `indicator: "all"` or `indicator: "none"` appear in a panel inside the selected hazard bar, including their tier, provenance note, and source citation. `all` also gives every indicator card a tier badge linking to that shared evidence panel; `none` never badges a card. Card-specific guidance and reference sections continue to require an exact card indicator ID.
+- Tracks heart rate, blood pressure, body temperature, blood glucose, sleep and mood against a fixed personal baseline
+- Marks a reading as not comparable when its context differs, and never defaults to a healthy status when data is missing or older than 48 hours
+- Links indicators to NASA's five hazards of human spaceflight through checked claims, and labels any link that is my interpretation
+- States plainly that none of the six indicators measures radiation exposure
 
-Linked cards show "RELATED TO SELECTED HAZARD" with the relationship tier, claim text, source title link, and locator. Interpretation links additionally show "Interface association &mdash; not stated by the cited source." and the author's required note. The Radiation view always displays the requested **BASELINE design note** that the six indicators do not measure radiation exposure. This hardcoded interface caution is separate from the claims inventory and never creates an association.
+## Run it
 
-**Test deviation** appends a SIMULATED Heart Rate deviation. **Reset demo** restores the original synthetic readings with fresh timestamps. Personal baseline values are fixed in code, never auto-adjusted or edited by the form.
+Open `index.html` in a browser. There is no server, build step or installation, and it works offline. Open `tests.html` to run the status and entry-validation tests.
 
-Demo history is saved under the versioned `localStorage` key `baseline.demo.v1`. Storage access and JSON loading are guarded by try/catch, with in-memory fallback and a visible notice when storage is unavailable. Invalid saved data is replaced with a fresh demo. Do not enter real personal health data; browser storage is not a private medical record.
+## Author and AI use
 
-`status.js` exposes pure functions through `window.BASELINE.status`. `MAX_READING_AGE_MS` is 48 hours: exactly 48 hours remains recent, anything older is neutral. Missing readings, missing baselines, and differing contexts never default to Green. Status freshness is rechecked every minute and when the window regains focus. Charts show a rolling seven-day window at render time; backdated entries do not replace a later current reading.
-
-## Offline Tests
-
-Open `C:\baseline\tests.html` directly in a browser, or select **Offline status tests** in the `index.html` footer. With JavaScript enabled, tests run automatically and show a passed/failed summary plus a result row for each case; reload the page to rerun them. No network connection, test framework, package installation, or server is required.
-
-The tests cover every configured indicator boundary in both directions, exact boundary values, worst-channel Blood Pressure, context mismatch, missing and stale data, entry guards, and tolerance bands. Fixtures are explicitly SIMULATED. This suite tests status and entry-validation logic, not hazard-button routing, image loading, or scientific accuracy.
-
-Append `?dev=1` to the page URL to show metadata lint and a separate development-only draft inventory. Drafts are marked "DRAFT - NOT VERIFIED" and never populate guidance, reference panels, or hazard associations. No source URLs are contacted by lint or rendering.
-
-## NASA And CSA Sources
-
-Claims and source metadata are loaded from the populated local inventories below; no NASA or CSA data are retrieved at runtime. All hardcoded readings, baselines, and tolerance bands are synthetic demo configuration, not scientific reference values.
-
-These NASA and Canadian Space Agency pages are cited by the retained claims. Titles, source IDs, and URLs are copied from `data/sources.js`; listing them here is not a new scientific verification or a fresh check of the remote pages.
-
-| Source ID | Page |
-| --- | --- |
-| `nasa-hrp-hazards` | [Five Hazards of Human Spaceflight](https://www.nasa.gov/hrp/hazards/) |
-| `nasa-hazard-gravity-fields` | [Gravity Fields](https://www.nasa.gov/hrp/hazard-gravity-fields/) |
-| `nasa-hrp-isolation` | [Isolation and Confinement](https://www.nasa.gov/hrp/hazard-isolation-and-confinement/) |
-| `nasa-hrp-distance` | [Distance from Earth](https://www.nasa.gov/hrp/hazard-distance-from-earth/) |
-| `nasa-space-radiation-risks` | [Space Radiation](https://nasa.gov/hrp/5-hazards-of-human-spaceflight/space-radiation/) |
-| `nasa-hfbp-slee-risk` | [Risk of Performance Decrements and Adverse Health Outcomes Resulting from Sleep Loss, Circadian Desynchronization, and Work Overload](https://humanresearchroadmap.nasa.gov/Risks/risk.aspx?i=100) |
-| `csa-bio-monitor` | [Bio-Monitor: Keeping an eye on astronauts' vital signs](https://asc-csa.gc.ca/eng/sciences/bio-monitor.asp) |
-| `habitability_functions` | [Features of the system required for human occupancy.](https://www.nasa.gov/reference/7-0-habit-ability-functions-vol-2/) |
-| `ntrs-iss-lab-analysis` | [Laboratory Analysis Capability for the International Space Station and Future Space Exploration Missions](https://ntrs.nasa.gov/api/citations/20150012223/downloads/20150012223.pdf) |
-| `nasa-hazard-hostile-closed-environments` | [Hazard: Hostile/Closed Environments](https://www.nasa.gov/hrp/hazard-hostile-closed-environments/) |
-
-The inventory also registers `nasa-hfbp-risks`, [Sleep Loss, Circadian Desynchronization, and Work Overload Risk](https://www.nasa.gov/directorates/esdmd/hhp/risk-of-performance-decrements-and-adverse-health-outcomes-resulting-from-sleep-loss-circadian-desynchronization-and-work-overload/), which is not currently referenced by the retained claims. The in-app Sources & verification panel lists only sources used by display-eligible verified claims.
-
-- `data/sources.js`: `source_id`, `title`, `publisher`, `url`, `accessed`.
-- `data/claims.js`: `id`, `text`, `indicator`, `section`, `hazard`, `tier`, `basis`, `note`, `source_id`, `locator`, `verified`, `verified_on`.
-
-Every claim defaults to `verified: false` and `verified_on: null`. Only Afraim's personal source check permits verification. Sections are `why`, `how`, `prevent`, `escalate`, `hazard-link`, and `reference`. Hazard-link claims require a hazard ID (including `all`), a `primary`, `secondary`, or `operational` tier, and a basis. Other claims normally use null hazard/tier values.
-
-Runtime claim validation also accepts `all` and `none` indicator IDs. Undefined hazard/tier values are normalized to null, and an undefined note to an empty string, on in-memory copies only. `data/claims.js` and `data/sources.js` are not modified by normalization. A case-insensitive occurrence of `CHECK`, `TBD`, or `Draft:` anywhere in text, note, or locator fails lint; a marked verified claim is excluded from display. Placeholder markers in unverified drafts are reported without treating incomplete draft metadata as verified.
-
-`basis` is `source` or `interpretation`; `note` is a string, normally empty for source-based claims. Every interpretation needs a non-empty note, including interpretation claims outside the hazard lens. Verification of underlying source material does not turn an author interpretation into a relationship stated by that source. Interpretation notes and provenance warnings remain visible beside the relevant claim.
-
-Each card's four guidance sections render only explicitly verified claims matching its indicator and section. Claims need a registered, unambiguous source ID, a source title and safe link, a locator, a verification date, and valid routing/basis/note metadata; invalid metadata blocks display and appears in dev lint. Every displayed claim includes the source title as a link and its locator. Empty sections show "No source-verified guidance loaded for this section (left empty rather than invented)."
-
-The collapsed "General adult reference &mdash; not spaceflight-validated." panel renders only verified `reference` claims. It shows "No verified reference values loaded." when empty. No general-adult reference numbers are hardcoded. The Sources & verification panel counts verification flags and lists sources used by display-eligible verified claims. Passing lint or tests does not verify scientific accuracy.
-
-## AI Use
-
-AI assistance was used for:
-
-- **Kilo / GPT-6 Astra:** code and tests.
-- **ChatGPT:** design specification and SVGs.
-- **Gemini:** planning and draft claims.
-- **Claude:** review.
-
-AI-generated code and documentation require author review. `body-schematic2.svg` was AI-generated; its drawing is used inline with a visible AI-generated label and interface-grouping disclaimer. Per-file attribution headers have been removed. The project emblem is designated AI-generated and labeled accordingly. AI assistance and passing tests do not verify scientific content; draft claims require manual source checking before verification. No NASA logos are used.
+I set the scope, directed the design and did the scientific source review. The code, tests, drawings and logo were made with AI assistance; [the technical notes](docs/TECHNICAL.md#ai-use) list which tool did what. No NASA logos are used, and the project is not endorsed by NASA.
 
 ## Limitations
 
-- Prototype only, not medical advice or a validated clinical tool.
-- "Illustrative demo thresholds, not clinical." Green, Amber, and Red express configured deviations, not diagnoses, urgency, or validated mission protocols.
-- Numeric validation uses "entry limits, not clinical thresholds" as typo guards and rejects values rather than clamping. It does not establish medical plausibility or safety.
-- Guidance is incomplete. Sections without eligible source-verified claims stay empty rather than supplying invented explanations, preventive actions, or escalation instructions.
-- Verification flags, metadata lint, and passing tests do not establish scientific accuracy, clinical validation, or applicability to a spaceflight mission.
-- Measurement-method context does not validate the demo readings: the cited CSA passage describes skin temperature, not core-temperature measurement, and the blood-analysis passages do not establish glucose measurement.
-- Body-zone emphasis and hazard badges organize the interface; neither changes personal-baseline deviation status or establishes clinical causation.
-- No live sensors, telemetry, or medical assessment are connected. Browser `localStorage` is not a secure medical record and may be unavailable or cleared.
-- Personal baselines will remain fixed: no auto-adjustment or Update Personal Baseline action. The environment selector and OSDR example are out of scope.
-- Any future synthetic readings must remain labeled `SIMULATED`; never enter real personal health data.
-- Hackathon timing, submission wording, and other event rules remain subject to verification against the official 2026 guide.
+- The thresholds are illustrative, not clinical.
+- Guidance is incomplete by design, because unsourced sections stay empty.
+- Passing tests show that the logic works, not that the science is validated.
+- No sensors or live telemetry are connected.

@@ -1,5 +1,7 @@
 # STATE.md — BASELINE (NASA Space Apps 2026)
 
+> Working snapshot from the hackathon weekend, kept as a record. It is out of date: all 14 claims are now verified. See the [README](README.md) for the current state.
+
 **Last Updated:** Sat Nov 14, 2026 — 15:13 EET (Saturday Hour 15)
 **Current Phase:** Transitioning from Design Freeze -> Immediate Code Build & NASA HRP Content Verification
 **Repository:** `baseline-spaceapps-2026` (Local workspace: `C:\baseline`)
